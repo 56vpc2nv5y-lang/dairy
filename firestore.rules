@@ -1,0 +1,37 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{userId}/entries/{entryId} {
+      function ownsEntry() {
+        return request.auth != null && request.auth.uid == userId;
+      }
+
+      function isValidEntry() {
+        return request.resource.data.keys().hasOnly([
+          'id',
+          'title',
+          'content',
+          'mood',
+          'createdAt',
+          'dateLabel'
+        ])
+        && request.resource.data.id == entryId
+        && request.resource.data.title is string
+        && request.resource.data.title.size() <= 120
+        && request.resource.data.content is string
+        && request.resource.data.content.size() > 0
+        && request.resource.data.content.size() <= 100000
+        && request.resource.data.mood is string
+        && request.resource.data.mood.size() <= 20
+        && request.resource.data.createdAt is string
+        && request.resource.data.createdAt.size() <= 40
+        && request.resource.data.dateLabel is string
+        && request.resource.data.dateLabel.size() <= 100;
+      }
+
+      allow read, delete: if ownsEntry();
+      allow create, update: if ownsEntry() && isValidEntry();
+    }
+  }
+}

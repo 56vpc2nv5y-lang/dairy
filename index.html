@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f4efe7" />
+    <meta
+      name="description"
+      content="一个安静、私密、由 DeepSeek 协助整理的日记应用。"
+    />
+    <title>Dairy</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <button class="brand" id="brandButton" type="button" aria-label="回到写日记">
+          <span class="brand-mark">D</span>
+          <span>
+            <strong>Dairy</strong>
+            <small>把今天轻轻放下来</small>
+          </span>
+        </button>
+        <nav class="nav" aria-label="主导航">
+          <button class="nav-button active" data-view="write" type="button">写日记</button>
+          <button class="nav-button" data-view="archive" type="button">日记本</button>
+        </nav>
+        <span class="sync-badge" id="syncBadge" role="status" aria-live="polite">正在连接...</span>
+      </header>
+
+      <main>
+        <section class="view active" id="writeView">
+          <div class="hero">
+            <p class="eyebrow" id="todayLabel"></p>
+            <h1>今天，什么值得被记住？</h1>
+            <p>先说一些真实的碎片。AI 只负责整理，不会替你虚构生活。</p>
+          </div>
+
+          <div class="write-layout">
+            <section class="card guide-card">
+              <div class="card-heading">
+                <div>
+                  <span class="step">01</span>
+                  <h2>给 AI 一些线索</h2>
+                </div>
+                <button class="text-button" id="clearGuideButton" type="button">清空</button>
+              </div>
+
+              <label>
+                今天发生了什么？
+                <textarea id="eventsInput" rows="4" maxlength="2400" placeholder="不用完整，写下几个真实片段就好。"></textarea>
+              </label>
+              <label>
+                有没有一个细节留在脑海里？
+                <textarea id="detailsInput" rows="3" maxlength="2400" placeholder="一句话、一个动作、一束光，或者没有。"></textarea>
+              </label>
+              <div class="two-columns">
+                <label>
+                  我现在的感受
+                  <textarea id="feelingsInput" rows="3" maxlength="2400" placeholder="平静、疲惫、混乱、开心……"></textarea>
+                </label>
+                <label>
+                  我从中想到什么
+                  <textarea id="reflectionInput" rows="3" maxlength="2400" placeholder="可以留空，不必每一天都有答案。"></textarea>
+                </label>
+              </div>
+              <label>
+                想怎样结束今天？
+                <input id="closingInput" type="text" maxlength="2400" placeholder="一个愿望、一句提醒，或者一个未完成的问题。" />
+              </label>
+              <div class="two-columns compact">
+                <label>
+                  语气
+                  <select id="styleInput">
+                    <option>自然朴素</option>
+                    <option>温柔细腻</option>
+                    <option>简洁克制</option>
+                    <option>轻松幽默</option>
+                    <option>文学感</option>
+                  </select>
+                </label>
+                <label>
+                  篇幅
+                  <select id="lengthInput">
+                    <option>短</option>
+                    <option selected>中</option>
+                    <option>长</option>
+                  </select>
+                </label>
+              </div>
+              <button class="primary-button" id="generateButton" type="button">
+                <span>用 DeepSeek 整理成日记</span>
+                <span aria-hidden="true">→</span>
+              </button>
+              <p class="privacy-note">
+                点击生成即表示你同意将上面的素材发送给 DeepSeek。保存后的日记不会由此接口再次发送。
+              </p>
+              <p class="inline-message" id="generateMessage" role="status"></p>
+            </section>
+
+            <section class="card editor-card">
+              <div class="card-heading">
+                <div>
+                  <span class="step">02</span>
+                  <h2>让它成为你的文字</h2>
+                </div>
+                <span class="word-count" id="wordCount">0 字</span>
+              </div>
+              <input class="title-input" id="titleInput" type="text" maxlength="120" aria-label="日记标题" placeholder="今天的标题（可选）" />
+              <textarea
+                class="entry-editor"
+                id="contentInput"
+                maxlength="100000"
+                aria-label="日记正文"
+                placeholder="你也可以完全自己写。AI 生成后，仍然可以在这里自由修改。"
+              ></textarea>
+              <div class="editor-footer">
+                <label class="mood-label">
+                  此刻
+                  <select id="moodInput">
+                    <option value="平静">平静</option>
+                    <option value="开心">开心</option>
+                    <option value="疲惫">疲惫</option>
+                    <option value="难过">难过</option>
+                    <option value="复杂">复杂</option>
+                  </select>
+                </label>
+                <button class="secondary-button" id="saveButton" type="button">保存这一天</button>
+              </div>
+              <p class="inline-message" id="saveMessage" role="status"></p>
+            </section>
+          </div>
+        </section>
+
+        <section class="view" id="archiveView">
+          <div class="archive-heading">
+            <div>
+              <p class="eyebrow">你的日记本</p>
+              <h1>那些被好好记住的日子</h1>
+            </div>
+            <input id="searchInput" type="search" aria-label="搜索日记" placeholder="搜索标题或内容" />
+          </div>
+          <div class="entries-grid" id="entriesGrid"></div>
+          <div class="empty-state" id="emptyState">
+            <span id="emptyTitle">暂无日记</span>
+            <p id="emptyDescription">写下第一篇以后，它会出现在这里。</p>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <dialog id="entryDialog">
+      <article>
+        <button class="dialog-close" id="dialogCloseButton" type="button" aria-label="关闭">×</button>
+        <p class="eyebrow" id="dialogMeta"></p>
+        <h2 id="dialogTitle"></h2>
+        <div class="dialog-content" id="dialogContent"></div>
+        <button class="danger-button" id="deleteButton" type="button">删除这篇日记</button>
+      </article>
+    </dialog>
+
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>

@@ -1,0 +1,16 @@
+{
+  "name": "dairy-deploy-app",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vercel dev",
+    "check": "node --check app.js && node --check api/deepseek.js && node --check api/config.js && node --check api/health.js",
+    "test": "node --test",
+    "deploy": "vercel",
+    "deploy:prod": "vercel --prod"
+  },
+  "devDependencies": {
+    "vercel": "^50.0.0"
+  }
+}
