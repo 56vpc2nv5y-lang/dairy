@@ -1,16 +1,13 @@
 {
-  "name": "dairy-deploy-app",
-  "private": true,
+  "name": "poem-diary",
   "version": "1.0.0",
-  "type": "module",
+  "private": true,
+  "description": "Diary and DeepSeek poem-sign app",
   "scripts": {
     "dev": "vercel dev",
-    "check": "node --check app.js && node --check api/deepseek.js && node --check api/config.js && node --check api/health.js",
-    "test": "node --test",
-    "deploy": "vercel",
-    "deploy:prod": "vercel --prod"
+    "test": "node --test"
   },
   "devDependencies": {
-    "vercel": "^50.0.0"
+    "vercel": "latest"
   }
 }

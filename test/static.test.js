@@ -1,37 +1,35 @@
-import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
-import test from "node:test";
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
 
-const root = new URL("../", import.meta.url);
+const root = path.resolve(__dirname, '..');
+const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
 
-async function read(path) {
-  return readFile(new URL(path, root), "utf8");
-}
-
-test("all JSON configuration files are valid", async () => {
-  for (const path of ["package.json", "vercel.json", "firebase.json"]) {
-    const content = await read(path);
-    assert.doesNotThrow(() => JSON.parse(content));
+test('runtime entry references files that exist', () => {
+  const html = read('index.html');
+  const sources = [...html.matchAll(/src="([^"]+)"/g)]
+    .map((match) => match[1])
+    .filter((source) => !source.startsWith('http'));
+  for (const source of sources) {
+    assert.ok(fs.existsSync(path.join(root, source)), `missing ${source}`);
   }
 });
 
-test("every front-end element reference exists in the HTML", async () => {
-  const [html, app] = await Promise.all([read("index.html"), read("app.js")]);
-  const htmlIds = new Set([...html.matchAll(/\bid="([^"]+)"/g)].map((match) => match[1]));
-  const elementReferences = new Set(
-    [...app.matchAll(/\belements\.([A-Za-z][A-Za-z0-9]*)/g)].map((match) => match[1])
-  );
-
-  const missing = [...elementReferences].filter((id) => !htmlIds.has(id));
-  assert.deepEqual(missing, []);
+test('DeepSeek secret is not committed', () => {
+  for (const file of ['api/deepseek.js', 'app-services.js', 'runtime-app.jsx', '.env.example']) {
+    assert.doesNotMatch(read(file), /sk-[a-zA-Z0-9]{12,}/, `${file} contains an API key`);
+  }
 });
 
-test("the browser bundle does not contain the DeepSeek secret name", async () => {
-  const browserFiles = await Promise.all([
-    read("index.html"),
-    read("app.js"),
-    read("styles.css")
-  ]);
+test('runtime wording uses DeepSeek rather than Grok', () => {
+  for (const file of ['runtime-app.jsx', 'api/deepseek.js', 'app-services.js']) {
+    assert.doesNotMatch(read(file), /Grok/i, `${file} still mentions Grok`);
+  }
+});
 
-  assert.equal(browserFiles.some((content) => content.includes("DEEPSEEK_API_KEY")), false);
+test('deployment files exist', () => {
+  for (const file of ['vercel.json', 'firestore.rules', 'api/config.js', 'api/deepseek.js', 'api/health.js']) {
+    assert.ok(fs.existsSync(path.join(root, file)), `missing ${file}`);
+  }
 });
